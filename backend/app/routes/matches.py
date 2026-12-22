@@ -13,12 +13,14 @@ matches = [
         "id": "demo",
         "team1": "India",
         "team2": "Australia",
+        "batting_team": "India",
         "status": "live",
         "runs": 0,
         "wickets": 0,
         "legal_balls": 0,
         "overs": "0.0",
         "run_rate": 0.0,
+        "innings": 1,
         "next_seq": 1
     }
 ]
@@ -32,11 +34,21 @@ def simulate_ball():
 
     match = matches[0]
 
+    # Start a fresh innings after 10 wickets or 20 overs.
     if match["wickets"] >= 10 or match["legal_balls"] >= 120:
-        match["status"] = "completed"
-        return None
+        match["innings"] += 1
+        match["runs"] = 0
+        match["wickets"] = 0
+        match["legal_balls"] = 0
+        match["overs"] = "0.0"
+        match["run_rate"] = 0.0
 
-    # Possible delivery outcomes
+        # Alternate batting teams
+        if match["innings"] % 2 == 0:
+            match["batting_team"] = match["team2"]
+        else:
+            match["batting_team"] = match["team1"]
+
     outcome = random.choice([
         "dot", "dot", "dot",
         "one", "one", "one",
@@ -78,7 +90,6 @@ def simulate_ball():
         extra_type = "no_ball"
         is_legal = False
 
-    # Update match score
     match["runs"] += runs
 
     if wicket:
@@ -97,7 +108,6 @@ def simulate_ball():
             match["runs"] * 6 / match["legal_balls"], 2
         )
 
-    # Create delivery record
     if wicket:
         description = "Wicket!"
     elif extra_type:
@@ -107,6 +117,8 @@ def simulate_ball():
 
     ball = {
         "seq": match["next_seq"],
+        "innings": match["innings"],
+        "batting_team": match.get("batting_team", match["team1"]),
         "runs": runs,
         "extras": extras,
         "extra_type": extra_type,
