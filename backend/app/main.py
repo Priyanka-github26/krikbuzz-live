@@ -4,18 +4,16 @@ from contextlib import asynccontextmanager, suppress
 
 from fastapi import FastAPI
 from app.routes import matches, auth
+from app.routes.matches import websocket_router
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    simulator_task = asyncio.create_task(
-        matches.run_simulator()
-    )
+    simulator_task = asyncio.create_task(matches.run_simulator())
 
     yield
 
     simulator_task.cancel()
-
     with suppress(asyncio.CancelledError):
         await simulator_task
 
@@ -35,3 +33,4 @@ def health_check():
 
 app.include_router(matches.router)
 app.include_router(auth.router)
+app.include_router(websocket_router)
