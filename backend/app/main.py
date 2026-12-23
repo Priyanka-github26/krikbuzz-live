@@ -3,7 +3,7 @@ import asyncio
 from contextlib import asynccontextmanager, suppress
 
 from fastapi import FastAPI
-from app.routes import matches
+from app.routes import matches, auth
 
 
 @asynccontextmanager
@@ -34,3 +34,4 @@ def health_check():
 
 
 app.include_router(matches.router)
+app.include_router(auth.router)
